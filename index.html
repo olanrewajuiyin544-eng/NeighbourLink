@@ -4,184 +4,531 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>NeighbourLink Nigeria</title>
+<title>NeighbourLink Nigeria | Your Community, Connected</title>
+<meta name="description" content="Connect with your neighbours, share updates and build a stronger community with NeighbourLink Nigeria.">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
+:root {
+  --green:#087b55;
+  --dark:#12372b;
+  --light:#f3f8f5;
+  --gold:#f2b84b;
+  --muted:#66766e;
+}
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#f4f8f4;color:#173b2b}
-header{padding:20px 6%;display:flex;justify-content:space-between;align-items:center;background:white}
-.logo{font-size:22px;font-weight:900;color:#176b49}
-button{border:0;padding:13px 20px;border-radius:10px;background:#176b49;color:white;font-weight:bold;cursor:pointer}
-.secondary{background:#e7f2e9;color:#176b49}
-.hero{padding:75px 7%;background:linear-gradient(135deg,#e5f5e9,#fff);display:grid;grid-template-columns:1fr 1fr;gap:30px;align-items:center}
-h1{font-size:clamp(38px,6vw,65px);line-height:1.08;margin:15px 0}
-h1 span{color:#176b49}
-p{line-height:1.7;color:#65756a}
-.hero img{width:100%;height:350px;object-fit:cover;border-radius:25px}
-.section{padding:55px 7%;text-align:center}
-.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
-.card{background:white;padding:25px;border-radius:18px;box-shadow:0 8px 30px #173b2b12}
-.modal{display:none;position:fixed;inset:0;background:#0009;align-items:center;justify-content:center;padding:15px}
-.modal-content{background:white;padding:28px;border-radius:20px;width:100%;max-width:420px;max-height:90vh;overflow:auto}
-input,select,textarea{width:100%;padding:14px;margin:8px 0 15px;border:1px solid #d6e2d9;border-radius:10px}
-label{font-weight:bold;font-size:13px}
-.close{float:right;background:#eee;color:#333}
-#dashboard{display:none;padding:25px;max-width:850px;margin:auto}
-.post{background:white;padding:20px;margin:15px 0;border-radius:15px}
-@media(max-width:650px){.hero{grid-template-columns:1fr;padding:40px 6%}.hero img{height:240px}.cards{grid-template-columns:1fr}header{padding:15px}.logo{font-size:17px}}
+body{
+  margin:0;
+  font-family:Arial,Helvetica,sans-serif;
+  color:#1b3028;
+  background:#f7faf8;
+}
+header{
+  background:white;
+  padding:17px 6%;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  box-shadow:0 2px 12px #0000000c;
+  position:sticky;
+  top:0;
+  z-index:10;
+}
+.logo{font-size:23px;font-weight:800;color:var(--green)}
+.logo span{color:var(--gold)}
+nav{display:flex;gap:18px;align-items:center}
+button{
+  border:0;
+  border-radius:10px;
+  padding:12px 18px;
+  font-weight:700;
+  cursor:pointer;
+  font-size:14px;
+}
+.primary{background:var(--green);color:white}
+.secondary{background:#e8f3ed;color:var(--green)}
+button:hover{opacity:.88}
+.hero{
+  padding:75px 7%;
+  min-height:490px;
+  display:flex;
+  align-items:center;
+  background:linear-gradient(90deg,#092f25 0%,#0c4937e8 55%,#0c49374d 100%),url("https://images.unsplash.com/photo-1511632765486-a01980e01a18?auto=format&fit=crop&w=1800&q=85") center/cover;
+  color:white;
+}
+.hero-content{max-width:650px}
+.eyebrow{
+  color:#ffcf70;
+  font-weight:bold;
+  letter-spacing:2px;
+  text-transform:uppercase;
+  font-size:12px;
+}
+.hero h1{font-size:clamp(38px,6vw,64px);line-height:1.08;margin:16px 0}
+.hero p{font-size:18px;line-height:1.7;color:#e5f1eb;max-width:570px}
+.hero button{margin:12px 8px 0 0;padding:15px 23px}
+.hero .outline{background:transparent;border:1px solid white;color:white}
+section{padding:60px 7%}
+.section-title{text-align:center;margin-bottom:35px}
+.section-title h2{font-size:32px;color:var(--dark);margin-bottom:8px}
+.section-title p{color:var(--muted)}
+.features{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.feature{
+  background:white;border-radius:17px;padding:27px;
+  box-shadow:0 5px 22px #163d2a0b;
+}
+.feature .emoji{font-size:32px}
+.feature h3{color:var(--dark)}
+.feature p{color:var(--muted);line-height:1.6}
+.cta{
+  background:#e8f3ed;text-align:center;
+  padding:55px 7%;
+}
+.cta h2{font-size:30px;color:var(--dark)}
+footer{background:#102f25;color:#dcebe2;padding:30px 7%;text-align:center}
+footer p{font-size:13px;color:#b9cec2}
+.hidden{display:none!important}
+#dashboard{max-width:900px;margin:auto;padding:30px 18px 70px}
+.welcome{
+  background:linear-gradient(120deg,#087b55,#124c38);
+  color:white;padding:27px;border-radius:18px;margin-bottom:22px;
+}
+.welcome h2{margin:0 0 8px}
+.panel{
+  background:white;border-radius:16px;padding:22px;
+  margin-bottom:20px;box-shadow:0 4px 20px #00000009;
+}
+.panel h3{margin-top:0;color:var(--dark)}
+input,textarea,select{
+  width:100%;padding:14px;margin:7px 0 13px;
+  border:1px solid #d8e2dc;border-radius:9px;
+  font:inherit;background:white;
+}
+textarea{min-height:100px;resize:vertical}
+label{font-size:13px;font-weight:bold;color:#42564b}
+.post{
+  border:1px solid #e5ece7;border-radius:13px;
+  padding:17px;margin:13px 0;
+}
+.post small{color:#718077}
+.post p{line-height:1.6;white-space:pre-wrap}
+.post-actions{display:flex;justify-content:flex-end}
+.modal{
+  position:fixed;inset:0;background:#071b14b8;
+  display:flex;align-items:center;justify-content:center;
+  padding:15px;z-index:30;
+}
+.modal-box{
+  background:white;width:100%;max-width:430px;
+  padding:27px;border-radius:18px;max-height:90vh;overflow:auto;
+}
+.modal-top{display:flex;justify-content:space-between;align-items:center}
+.close{background:#edf3ef;color:#294638}
+.notice{font-size:13px;color:var(--muted);line-height:1.5}
+.message{padding:12px;border-radius:9px;margin:10px 0;font-size:14px;display:none}
+.error{background:#ffeded;color:#a32626}
+.success{background:#e8f7ed;color:#17633b}
+@media(max-width:700px){
+  header{padding:14px 5%}
+  nav{gap:7px}
+  nav button{padding:10px;font-size:12px}
+  .logo{font-size:19px}
+  .hero{padding:65px 6%;min-height:450px}
+  .features{grid-template-columns:1fr}
+  section{padding:45px 6%}
+}
 </style>
 </head>
 <body>
 
 <header>
-<div class="logo">⌂ NeighbourLink Nigeria</div>
-<div>
-<button class="secondary" onclick="openForm('login')">Login</button>
-<button onclick="openForm('signup')">Join us</button>
-</div>
+  <div class="logo">Neighbour<span>Link</span> 🇳🇬</div>
+  <nav>
+    <button class="secondary" onclick="showAuth('login')">Log in</button>
+    <button class="primary" onclick="showAuth('signup')">Join us</button>
+  </nav>
 </header>
 
-<main id="homepage">
-<section class="hero">
-<div>
-<p>YOUR NEIGHBOURHOOD. YOUR PEOPLE.</p>
-<h1>Connect with your <span>community.</span></h1>
-<p>Meet neighbours, share local updates, discover trusted services and build a stronger community. Starting in Ibadan, Nigeria.</p>
-<button onclick="openForm('signup')">Join NeighbourLink →</button>
-</div>
-<img src="https://images.unsplash.com/photo-1511632765486-a01980e01a18?w=1000" alt="Community gathering">
-</section>
+<main id="home">
+  <div class="hero">
+    <div class="hero-content">
+      <div class="eyebrow">Stronger communities start here</div>
+      <h1>Your neighbourhood.<br>Your people.<br>Your connection.</h1>
+      <p>Meet your neighbours, share important updates, discover local services and make your community a better place to live.</p>
+      <button class="primary" onclick="showAuth('signup')">Join NeighbourLink</button>
+      <button class="outline" onclick="document.getElementById('about').scrollIntoView({behavior:'smooth'})">Discover more</button>
+    </div>
+  </div>
 
-<section class="section">
-<h2>Everything your neighbourhood needs</h2>
-<div class="cards">
-<div class="card"><h2>🏘️</h2><h3>Community</h3><p>Connect with people living around you.</p></div>
-<div class="card"><h2>📢</h2><h3>Local updates</h3><p>Share announcements and important news.</p></div>
-<div class="card"><h2>🤝</h2><h3>Local services</h3><p>Discover and recommend nearby services.</p></div>
-</div>
-</section>
+  <section id="about">
+    <div class="section-title">
+      <h2>Everything starts in your neighbourhood</h2>
+      <p>A better way to stay connected to the people around you.</p>
+    </div>
+    <div class="features">
+      <div class="feature">
+        <div class="emoji">🏘️</div>
+        <h3>Connect locally</h3>
+        <p>Meet people in your area and build meaningful neighbourhood connections.</p>
+      </div>
+      <div class="feature">
+        <div class="emoji">📢</div>
+        <h3>Share updates</h3>
+        <p>Share announcements, helpful information and community discussions.</p>
+      </div>
+      <div class="feature">
+        <div class="emoji">🤝</div>
+        <h3>Help each other</h3>
+        <p>Discover local opportunities and support people in your community.</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="cta">
+    <h2>Your community is waiting.</h2>
+    <p>Be part of a more connected Nigeria.</p>
+    <button class="primary" onclick="showAuth('signup')">Create your free account</button>
+  </div>
 </main>
 
-<div class="modal" id="authModal">
-<div class="modal-content">
-<button class="close" onclick="closeForm()">×</button>
-<h2 id="formTitle">Create account</h2>
-<form onsubmit="authenticate(event)">
-<div id="nameBox">
-<label>Full name</label>
-<input id="fullName" placeholder="Your full name">
-</div>
-<label>Email</label>
-<input id="email" type="email" required placeholder="Your email">
-<label>Password</label>
-<input id="password" type="password" minlength="8" required placeholder="At least 8 characters">
-<div id="areaBox">
-<label>Neighbourhood</label>
-<select id="area">
-<option>Ibadan</option>
-<option>Bodija</option>
-<option>Mokola</option>
-<option>Challenge</option>
-<option>Ring Road</option>
-</select>
-</div>
-<button type="submit" style="width:100%">Continue</button>
-<p id="message"></p>
-</form>
-</div>
-</div>
+<main id="dashboard" class="hidden">
+  <div class="welcome">
+    <h2 id="welcomeName">Welcome to NeighbourLink!</h2>
+    <p id="welcomeArea">Your neighbourhood community is here.</p>
+    <button class="secondary" onclick="logout()">Log out</button>
+  </div>
 
-<div id="dashboard">
-<h1>Welcome to NeighbourLink!</h1>
-<p id="memberEmail"></p>
-<button onclick="logout()">Logout</button>
-<div class="post">
-<h3>Community feed</h3>
-<textarea id="postText" placeholder="Share something with your neighbours"></textarea>
-<button onclick="addPost()">Publish post</button>
-</div>
-<div id="posts"></div>
+  <div class="panel">
+    <h3>Share with your neighbours</h3>
+    <label for="postContent">What's happening in your community?</label>
+    <textarea id="postContent" maxlength="1500" placeholder="Write a community update..."></textarea>
+    <button class="primary" onclick="createPost()">Publish post</button>
+    <div id="postMessage" class="message"></div>
+  </div>
+
+  <div class="panel">
+    <h3>Community updates</h3>
+    <div id="feed"><p class="notice">Loading community posts...</p></div>
+  </div>
+</main>
+
+<footer>
+  <div class="logo" style="color:white">Neighbour<span>Link</span> 🇳🇬</div>
+  <p>Bringing neighbours closer, one community at a time.</p>
+  <p>© 2026 NeighbourLink Nigeria. All rights reserved.</p>
+</footer>
+
+<div id="authModal" class="modal hidden">
+  <div class="modal-box">
+    <div class="modal-top">
+      <h2 id="authTitle">Create your account</h2>
+      <button class="close" onclick="closeAuth()">✕</button>
+    </div>
+
+    <div id="authMessage" class="message"></div>
+
+    <div id="signupFields">
+      <label for="fullName">Full name</label>
+      <input id="fullName" type="text" autocomplete="name" placeholder="Your full name">
+
+      <label for="neighbourhood">Your neighbourhood</label>
+      <select id="neighbourhood">
+        <option value="">Select your area in Ibadan</option>
+        <option>Agodi</option>
+        <option>Bodija</option>
+        <option>Challenge</option>
+        <option>Dugbe</option>
+        <option>Eleyele</option>
+        <option>Jericho</option>
+        <option>Moniya</option>
+        <option>Oluyole</option>
+        <option>Ring Road</option>
+        <option>Other area in Ibadan</option>
+      </select>
+    </div>
+
+    <label for="email">Email address</label>
+    <input id="email" type="email" autocomplete="email" placeholder="you@example.com">
+
+    <label for="password">Password</label>
+    <input id="password" type="password" autocomplete="current-password" placeholder="At least 8 characters">
+
+    <button id="authButton" class="primary" style="width:100%;margin-top:8px" onclick="submitAuth()">Create account</button>
+
+    <p class="notice" id="switchText">Already have an account? <a href="#" onclick="showAuth('login');return false;">Log in</a></p>
+    <p class="notice">By joining, you agree to use NeighbourLink respectfully and responsibly. Never share your password with anyone.</p>
+  </div>
 </div>
 
 <script>
-// INSERT YOUR SUPABASE PROJECT URL AND PUBLISHABLE KEY HERE
-const SUPABASE_URL="YOUR_PROJECT_URL";https://rhawdifcptnrzqehzzjs.supabase.co/rest/v1/
-const SUPABASE_KEY="sb_publishable_lq0KMenuk7TiPV8d9qPdgA__43BzCjx";
+/* YOUR SUPABASE CONNECTION */
+const SUPABASE_URL = "https://rhawdifcptnrzqehzzjs.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_lq0KMenuk7TiPV8d9qPdgA__43BzCjx";
 
-let client=null;
-let mode="signup";
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_PUBLISHABLE_KEY
+);
 
-if(SUPABASE_URL.startsWith("https://") && !SUPABASE_URL.includes("YOUR_") && !SUPABASE_KEY.includes("YOUR_")){
-client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+let authMode = "signup";
+let currentUser = null;
+let currentProfile = null;
+
+function showMessage(id, text, type) {
+  const box = document.getElementById(id);
+  box.textContent = text;
+  box.className = "message " + type;
+  box.style.display = "block";
 }
 
-function openForm(type){
-mode=type;
-document.getElementById("authModal").style.display="flex";
-document.getElementById("formTitle").textContent=type==="signup"?"Create your account":"Welcome back";
-document.getElementById("nameBox").style.display=type==="signup"?"block":"none";
-document.getElementById("areaBox").style.display=type==="signup"?"block":"none";
-document.getElementById("message").textContent="";
+function clearMessage(id) {
+  const box = document.getElementById(id);
+  box.textContent = "";
+  box.style.display = "none";
 }
 
-function closeForm(){
-document.getElementById("authModal").style.display="none";
+function showAuth(mode) {
+  authMode = mode;
+  document.getElementById("authModal").classList.remove("hidden");
+  document.getElementById("authTitle").textContent =
+    mode === "signup" ? "Create your account" : "Welcome back";
+  document.getElementById("authButton").textContent =
+    mode === "signup" ? "Create account" : "Log in";
+  document.getElementById("signupFields").classList.toggle("hidden", mode !== "signup");
+  document.getElementById("switchText").innerHTML =
+    mode === "signup"
+    ? 'Already have an account? <a href="#" onclick="showAuth(\'login\');return false;">Log in</a>'
+    : 'New to NeighbourLink? <a href="#" onclick="showAuth(\'signup\');return false;">Create an account</a>';
+  clearMessage("authMessage");
 }
 
-async function authenticate(e){
-e.preventDefault();
-const message=document.getElementById("message");
-if(!client){message.textContent="Connect your Supabase URL and publishable key first.";return;}
+function closeAuth() {
+  document.getElementById("authModal").classList.add("hidden");
+}
 
-const email=document.getElementById("email").value.trim();
-const password=document.getElementById("password").value;
+async function submitAuth() {
+  clearMessage("authMessage");
 
-try{
-if(mode==="signup"){
-const fullName=document.getElementById("fullName").value.trim();
-const {data,error}=await client.auth.signUp({
-email,password,
-options:{data:{full_name:fullName}}
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+
+  if (!email || !password) {
+    showMessage("authMessage", "Please enter your email and password.", "error");
+    return;
+  }
+
+  if (password.length < 8) {
+    showMessage("authMessage", "Your password must be at least 8 characters.", "error");
+    return;
+  }
+
+  const button = document.getElementById("authButton");
+  button.disabled = true;
+  button.textContent = "Please wait...";
+
+  try {
+    let result;
+
+    if (authMode === "signup") {
+      const fullName = document.getElementById("fullName").value.trim();
+      const neighbourhood = document.getElementById("neighbourhood").value;
+
+      if (!fullName || !neighbourhood) {
+        throw new Error("Please enter your name and select your neighbourhood.");
+      }
+
+      result = await db.auth.signUp({
+        email,
+        password,
+        options: {
+          data: {
+            full_name: fullName,
+            neighbourhood: neighbourhood
+          }
+        }
+      });
+
+      if (result.error) throw result.error;
+
+      if (result.data.session) {
+        showMessage("authMessage", "Account created successfully!", "success");
+        await loadDashboard(result.data.session.user);
+      } else {
+        showMessage("authMessage", "Account created. Please check your email for a confirmation link, then log in.", "success");
+      }
+    } else {
+      result = await db.auth.signInWithPassword({email, password});
+      if (result.error) throw result.error;
+      await loadDashboard(result.data.user);
+    }
+
+  } catch (error) {
+    showMessage("authMessage", error.message || "Something went wrong. Please try again.", "error");
+  } finally {
+    button.disabled = false;
+    button.textContent = authMode === "signup" ? "Create account" : "Log in";
+  }
+}
+
+async function loadDashboard(user) {
+  currentUser = user;
+  const metadata = user.user_metadata || {};
+
+  currentProfile = {
+    full_name: metadata.full_name || user.email,
+    neighbourhood: metadata.neighbourhood || "Your neighbourhood"
+  };
+
+  document.getElementById("welcomeName").textContent =
+    "Welcome, " + currentProfile.full_name + "!";
+  document.getElementById("welcomeArea").textContent =
+    "Your community: " + currentProfile.neighbourhood;
+
+  closeAuth();
+  document.getElementById("home").classList.add("hidden");
+  document.getElementById("dashboard").classList.remove("hidden");
+
+  await loadPosts();
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+
+async function logout() {
+  const {error} = await db.auth.signOut();
+  if (error) {
+    alert(error.message);
+    return;
+  }
+  currentUser = null;
+  currentProfile = null;
+  document.getElementById("dashboard").classList.add("hidden");
+  document.getElementById("home").classList.remove("hidden");
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+
+async function createPost() {
+  if (!currentUser) {
+    showAuth("login");
+    return;
+  }
+
+  const content = document.getElementById("postContent").value.trim();
+
+  if (!content) {
+    showMessage("postMessage", "Please write something before publishing.", "error");
+    return;
+  }
+
+  const post = {
+    user_id: currentUser.id,
+    author_name: currentProfile.full_name,
+    neighbourhood: currentProfile.neighbourhood,
+    content: content
+  };
+
+  const {error} = await db.from("Posts").insert(post);
+
+  if (error) {
+    showMessage("postMessage", "Could not publish your post: " + error.message, "error");
+    return;
+  }
+
+  document.getElementById("postContent").value = "";
+  showMessage("postMessage", "Your post has been published!", "success");
+  await loadPosts();
+}
+
+async function loadPosts() {
+  const feed = document.getElementById("feed");
+  feed.innerHTML = "<p class='notice'>Loading posts...</p>";
+
+  const {data, error} = await db
+    .from("Posts")
+    .select("*")
+    .order("created_at", {ascending:false})
+    .limit(50);
+
+  if (error) {
+    feed.innerHTML = "<p class='notice'>Unable to load posts. Please check that the Posts table and its security policies have been created in Supabase.</p>";
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    feed.innerHTML = "<p class='notice'>No community posts yet. Be the first to share an update!</p>";
+    return;
+  }
+
+  feed.innerHTML = "";
+
+  data.forEach(post => {
+    const article = document.createElement("article");
+    article.className = "post";
+
+    const heading = document.createElement("strong");
+    heading.textContent = post.author_name || "Neighbour";
+
+    const details = document.createElement("small");
+    const date = post.created_at ? new Date(post.created_at).toLocaleString() : "";
+    details.textContent = " · " + (post.neighbourhood || "Neighbourhood") + " · " + date;
+
+    const paragraph = document.createElement("p");
+    paragraph.textContent = post.content || "";
+
+    article.appendChild(heading);
+    article.appendChild(details);
+    article.appendChild(paragraph);
+
+    if (currentUser && post.user_id === currentUser.id) {
+      const actions = document.createElement("div");
+      actions.className = "post-actions";
+      const deleteButton = document.createElement("button");
+      deleteButton.className = "secondary";
+      deleteButton.textContent = "Delete my post";
+      deleteButton.onclick = () => deletePost(post.id);
+      actions.appendChild(deleteButton);
+      article.appendChild(actions);
+    }
+
+    feed.appendChild(article);
+  });
+}
+
+async function deletePost(postId) {
+  if (!confirm("Are you sure you want to delete this post?")) return;
+
+  const {error} = await db
+    .from("Posts")
+    .delete()
+    .eq("id", postId)
+    .eq("user_id", currentUser.id);
+
+  if (error) {
+    alert("Could not delete post: " + error.message);
+    return;
+  }
+
+  await loadPosts();
+}
+
+async function startApp() {
+  const {data, error} = await db.auth.getSession();
+
+  if (error) {
+    console.error(error);
+    return;
+  }
+
+  if (data.session) {
+    await loadDashboard(data.session.user);
+  }
+}
+
+db.auth.onAuthStateChange((event, session) => {
+  if (event === "SIGNED_OUT") {
+    currentUser = null;
+    currentProfile = null;
+  }
 });
-if(error)throw error;
-message.textContent=data.session?"Account created!":"Check your email to confirm your account.";
-}else{
-const {data,error}=await client.auth.signInWithPassword({email,password});
-if(error)throw error;
-showDashboard(data.user);
-}
-}catch(error){
-message.textContent=error.message;
-}
-}
 
-function showDashboard(user){
-closeForm();
-document.getElementById("homepage").style.display="none";
-document.getElementById("dashboard").style.display="block";
-document.getElementById("memberEmail").textContent=user.email;
-}
-
-async function logout(){
-if(client)await client.auth.signOut();
-location.reload();
-}
-
-function addPost(){
-const text=document.getElementById("postText").value.trim();
-if(!text)return;
-const post=document.createElement("div");
-post.className="post";
-post.textContent=text;
-document.getElementById("posts").prepend(post);
-document.getElementById("postText").value="";
-}
-
-if(client){
-client.auth.getSession().then(({data})=>{
-if(data.session)showDashboard(data.session.user);
-});
-}
+startApp();
 </script>
 </body>
 </html>
