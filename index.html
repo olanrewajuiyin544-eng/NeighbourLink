@@ -1,0 +1,187 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NeighbourLink Nigeria</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f4f8f4;color:#173b2b}
+header{padding:20px 6%;display:flex;justify-content:space-between;align-items:center;background:white}
+.logo{font-size:22px;font-weight:900;color:#176b49}
+button{border:0;padding:13px 20px;border-radius:10px;background:#176b49;color:white;font-weight:bold;cursor:pointer}
+.secondary{background:#e7f2e9;color:#176b49}
+.hero{padding:75px 7%;background:linear-gradient(135deg,#e5f5e9,#fff);display:grid;grid-template-columns:1fr 1fr;gap:30px;align-items:center}
+h1{font-size:clamp(38px,6vw,65px);line-height:1.08;margin:15px 0}
+h1 span{color:#176b49}
+p{line-height:1.7;color:#65756a}
+.hero img{width:100%;height:350px;object-fit:cover;border-radius:25px}
+.section{padding:55px 7%;text-align:center}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.card{background:white;padding:25px;border-radius:18px;box-shadow:0 8px 30px #173b2b12}
+.modal{display:none;position:fixed;inset:0;background:#0009;align-items:center;justify-content:center;padding:15px}
+.modal-content{background:white;padding:28px;border-radius:20px;width:100%;max-width:420px;max-height:90vh;overflow:auto}
+input,select,textarea{width:100%;padding:14px;margin:8px 0 15px;border:1px solid #d6e2d9;border-radius:10px}
+label{font-weight:bold;font-size:13px}
+.close{float:right;background:#eee;color:#333}
+#dashboard{display:none;padding:25px;max-width:850px;margin:auto}
+.post{background:white;padding:20px;margin:15px 0;border-radius:15px}
+@media(max-width:650px){.hero{grid-template-columns:1fr;padding:40px 6%}.hero img{height:240px}.cards{grid-template-columns:1fr}header{padding:15px}.logo{font-size:17px}}
+</style>
+</head>
+<body>
+
+<header>
+<div class="logo">⌂ NeighbourLink Nigeria</div>
+<div>
+<button class="secondary" onclick="openForm('login')">Login</button>
+<button onclick="openForm('signup')">Join us</button>
+</div>
+</header>
+
+<main id="homepage">
+<section class="hero">
+<div>
+<p>YOUR NEIGHBOURHOOD. YOUR PEOPLE.</p>
+<h1>Connect with your <span>community.</span></h1>
+<p>Meet neighbours, share local updates, discover trusted services and build a stronger community. Starting in Ibadan, Nigeria.</p>
+<button onclick="openForm('signup')">Join NeighbourLink →</button>
+</div>
+<img src="https://images.unsplash.com/photo-1511632765486-a01980e01a18?w=1000" alt="Community gathering">
+</section>
+
+<section class="section">
+<h2>Everything your neighbourhood needs</h2>
+<div class="cards">
+<div class="card"><h2>🏘️</h2><h3>Community</h3><p>Connect with people living around you.</p></div>
+<div class="card"><h2>📢</h2><h3>Local updates</h3><p>Share announcements and important news.</p></div>
+<div class="card"><h2>🤝</h2><h3>Local services</h3><p>Discover and recommend nearby services.</p></div>
+</div>
+</section>
+</main>
+
+<div class="modal" id="authModal">
+<div class="modal-content">
+<button class="close" onclick="closeForm()">×</button>
+<h2 id="formTitle">Create account</h2>
+<form onsubmit="authenticate(event)">
+<div id="nameBox">
+<label>Full name</label>
+<input id="fullName" placeholder="Your full name">
+</div>
+<label>Email</label>
+<input id="email" type="email" required placeholder="Your email">
+<label>Password</label>
+<input id="password" type="password" minlength="8" required placeholder="At least 8 characters">
+<div id="areaBox">
+<label>Neighbourhood</label>
+<select id="area">
+<option>Ibadan</option>
+<option>Bodija</option>
+<option>Mokola</option>
+<option>Challenge</option>
+<option>Ring Road</option>
+</select>
+</div>
+<button type="submit" style="width:100%">Continue</button>
+<p id="message"></p>
+</form>
+</div>
+</div>
+
+<div id="dashboard">
+<h1>Welcome to NeighbourLink!</h1>
+<p id="memberEmail"></p>
+<button onclick="logout()">Logout</button>
+<div class="post">
+<h3>Community feed</h3>
+<textarea id="postText" placeholder="Share something with your neighbours"></textarea>
+<button onclick="addPost()">Publish post</button>
+</div>
+<div id="posts"></div>
+</div>
+
+<script>
+// INSERT YOUR SUPABASE PROJECT URL AND PUBLISHABLE KEY HERE
+const SUPABASE_URL="YOUR_PROJECT_URL";
+const SUPABASE_KEY="YOUR_PUBLISHABLE_KEY";
+
+let client=null;
+let mode="signup";
+
+if(SUPABASE_URL.startsWith("https://") && !SUPABASE_URL.includes("YOUR_") && !SUPABASE_KEY.includes("YOUR_")){
+client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+}
+
+function openForm(type){
+mode=type;
+document.getElementById("authModal").style.display="flex";
+document.getElementById("formTitle").textContent=type==="signup"?"Create your account":"Welcome back";
+document.getElementById("nameBox").style.display=type==="signup"?"block":"none";
+document.getElementById("areaBox").style.display=type==="signup"?"block":"none";
+document.getElementById("message").textContent="";
+}
+
+function closeForm(){
+document.getElementById("authModal").style.display="none";
+}
+
+async function authenticate(e){
+e.preventDefault();
+const message=document.getElementById("message");
+if(!client){message.textContent="Connect your Supabase URL and publishable key first.";return;}
+
+const email=document.getElementById("email").value.trim();
+const password=document.getElementById("password").value;
+
+try{
+if(mode==="signup"){
+const fullName=document.getElementById("fullName").value.trim();
+const {data,error}=await client.auth.signUp({
+email,password,
+options:{data:{full_name:fullName}}
+});
+if(error)throw error;
+message.textContent=data.session?"Account created!":"Check your email to confirm your account.";
+}else{
+const {data,error}=await client.auth.signInWithPassword({email,password});
+if(error)throw error;
+showDashboard(data.user);
+}
+}catch(error){
+message.textContent=error.message;
+}
+}
+
+function showDashboard(user){
+closeForm();
+document.getElementById("homepage").style.display="none";
+document.getElementById("dashboard").style.display="block";
+document.getElementById("memberEmail").textContent=user.email;
+}
+
+async function logout(){
+if(client)await client.auth.signOut();
+location.reload();
+}
+
+function addPost(){
+const text=document.getElementById("postText").value.trim();
+if(!text)return;
+const post=document.createElement("div");
+post.className="post";
+post.textContent=text;
+document.getElementById("posts").prepend(post);
+document.getElementById("postText").value="";
+}
+
+if(client){
+client.auth.getSession().then(({data})=>{
+if(data.session)showDashboard(data.session.user);
+});
+}
+</script>
+</body>
+</html>
